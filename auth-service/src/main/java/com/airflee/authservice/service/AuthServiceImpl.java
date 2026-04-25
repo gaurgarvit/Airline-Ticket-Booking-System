@@ -28,11 +28,16 @@ public class AuthServiceImpl implements AuthService{
             throw new RuntimeException("User already exists");
         }
 
+        String role = (requestDto.getRole() != null && !requestDto.getRole().isEmpty()) 
+                ? requestDto.getRole().toUpperCase() 
+                : "PASSENGER";
+
         User user= User.builder()
                 .name(requestDto.getName())
                 .email(requestDto.getEmail())
                 .password(passwordEncoder.encode(requestDto.getPassword()))
-                .role("PASSENGER")
+                .phone(requestDto.getPhone())
+                .role(role)
                 .build();
 
         userRepository.save(user);

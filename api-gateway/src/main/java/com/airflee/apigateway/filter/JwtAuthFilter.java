@@ -1,6 +1,7 @@
 package com.airflee.apigateway.filter;
 
 import com.airflee.apigateway.util.JwtUtil;
+import io.jsonwebtoken.Claims;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
@@ -15,12 +16,14 @@ import reactor.core.publisher.Mono;
 public class JwtAuthFilter implements GlobalFilter {
     private final JwtUtil jwtUtil;
 
-
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         String path= exchange.getRequest().getURI().getPath();
 
-        if(path.startsWith("/auth")){
+        if(path.startsWith("/auth") || 
+           path.startsWith("/flights/search") || 
+           path.startsWith("/flights/roundtrip") || 
+           path.startsWith("/flights/airline/")) {
             return chain.filter(exchange);
         }
 
@@ -32,7 +35,17 @@ public class JwtAuthFilter implements GlobalFilter {
         String token= authHeader.substring(7);
 
         try{
-            jwtUtil.validateToken(token);
+            Claims claims = jwtUtil.validateToken(token);
+
+            String userId = claims.getSubject(); // from JWT
+            String role = claims.get("role", String.class);
+
+            exchange = exchange.mutate()
+                    .request(r -> r.headers(headers -> {
+                        headers.add("X-User-Id", userId);
+                        headers.add("X-User-Role", role);
+                    }))
+                    .build();
         }
         catch (Exception e){
             return onError(exchange, "Invalid token", HttpStatus.UNAUTHORIZED);
