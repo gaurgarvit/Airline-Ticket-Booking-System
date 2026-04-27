@@ -1,5 +1,6 @@
 package com.airflee.flightservice.service;
 
+import com.airflee.flightservice.dto.Seat;
 import com.airflee.flightservice.entity.Flight;
 import com.airflee.flightservice.entity.FlightStatus;
 
@@ -16,6 +17,7 @@ public interface FlightService {
     void deleteFlight(Long id);
     List<Flight> getFlightsByAirline(String airlineId);
     Map<String, List<Flight>> searchRoundTrip(String origin, String destination, LocalDate start, LocalDate end);
+    List<Seat> getAvailableSeats(Long flightId);
 
     // some methods are left
 }

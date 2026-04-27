@@ -1,5 +1,6 @@
 package com.airflee.flightservice.controller;
 
+import com.airflee.flightservice.dto.Seat;
 import com.airflee.flightservice.entity.Flight;
 import com.airflee.flightservice.entity.FlightStatus;
 import com.airflee.flightservice.service.FlightService;
@@ -80,5 +81,10 @@ public class FlightController {
                 LocalDate.parse(departureDate),
                 LocalDate.parse(returnDate)
         );
+    }
+
+    @GetMapping("/{flightId}/available-seats")
+    public List<Seat> getAvailableSeats(@PathVariable Long flightId) {
+        return flightService.getAvailableSeats(flightId);
     }
 }

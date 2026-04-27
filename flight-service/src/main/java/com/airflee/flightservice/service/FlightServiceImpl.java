@@ -1,5 +1,7 @@
 package com.airflee.flightservice.service;
 
+import com.airflee.flightservice.client.SeatClient;
+import com.airflee.flightservice.dto.Seat;
 import com.airflee.flightservice.entity.Flight;
 import com.airflee.flightservice.entity.FlightStatus;
 import com.airflee.flightservice.exception.ResourceNotFoundException;
@@ -17,6 +19,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class FlightServiceImpl implements FlightService{
     private final FlightRepository flightRepository;
+    private final SeatClient seatClient;
 
     @Override
     public Flight addFlight(Flight flight) {
@@ -98,5 +101,10 @@ public class FlightServiceImpl implements FlightService{
         result.put("return", inbound);
 
         return result;
+    }
+
+    @Override
+    public List<Seat> getAvailableSeats(Long flightId) {
+        return seatClient.getAvailableSeats(flightId);
     }
 }
