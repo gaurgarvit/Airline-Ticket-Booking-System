@@ -21,6 +21,7 @@ public class FlightServiceImpl implements FlightService{
     private final FlightRepository flightRepository;
     private final SeatClient seatClient;
 
+    // some changes
     @Override
     public Flight addFlight(Flight flight) {
         flight.setAvailableSeats(flight.getTotalSeats());
