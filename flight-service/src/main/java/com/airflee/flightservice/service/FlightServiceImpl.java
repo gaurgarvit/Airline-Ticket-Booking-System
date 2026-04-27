@@ -24,7 +24,17 @@ public class FlightServiceImpl implements FlightService{
     @Override
     public Flight addFlight(Flight flight) {
         flight.setAvailableSeats(flight.getTotalSeats());
-        return flightRepository.save(flight);
+        Flight savedFlight = flightRepository.save(flight);
+        
+        try {
+            seatClient.createSeats(savedFlight.getFlightId(), savedFlight.getTotalSeats());
+        } catch (Exception e) {
+            // If seat creation fails, we might want to log it or handle it.
+            // For now, we just throw an exception to fail the flight creation.
+            throw new RuntimeException("Failed to create seats for the flight: " + e.getMessage());
+        }
+        
+        return savedFlight;
     }
 
     @Override

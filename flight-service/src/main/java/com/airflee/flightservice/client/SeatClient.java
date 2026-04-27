@@ -12,4 +12,8 @@ public interface SeatClient {
 
     @GetMapping("seats/available/{flightId}")
     public List<Seat> getAvailableSeats(@PathVariable Long flightId);
+
+    @org.springframework.web.bind.annotation.PostMapping("/seats/create")
+    public void createSeats(@org.springframework.web.bind.annotation.RequestParam("flightId") Long flightId,
+                            @org.springframework.web.bind.annotation.RequestParam("totalSeats") int totalSeats);
 }
