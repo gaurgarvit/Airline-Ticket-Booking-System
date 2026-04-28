@@ -24,7 +24,7 @@ stripe:
   secret:
     key: sk_test_51TR53YDlt29ahC9SEWz5NBQh0wPdq1g6ytnHhuNGoz0HdLuZz0HKjoYcJ2j5xkLG40wjGnQ5MCXnAyBLrJD06W6D00gYOVzUPM
   webhook:
-    secret: whsec_d722bb34357b9f697fbc394eb6d9cb4ccb6ec44d93631f51d42cbc3e92e37660
+    secret: 
 eureka:
   client:
     service-url:
