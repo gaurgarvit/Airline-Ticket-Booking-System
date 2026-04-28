@@ -22,9 +22,9 @@ spring:
 
 stripe:
   secret:
-    key: sk_test_51TR53YDlt29ahC9SEWz5NBQh0wPdq1g6ytnHhuNGoz0HdLuZz0HKjoYcJ2j5xkLG40wjGnQ5MCXnAyBLrJD06W6D00gYOVzUPM
+    key: 
   webhook:
-    secret: 
+    secret:
 eureka:
   client:
     service-url:
