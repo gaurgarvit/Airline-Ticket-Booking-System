@@ -15,8 +15,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import jakarta.transaction.Transactional;
+
 @Service
 @RequiredArgsConstructor
+@Transactional
 public class FlightServiceImpl implements FlightService{
     private final FlightRepository flightRepository;
     private final SeatClient seatClient;

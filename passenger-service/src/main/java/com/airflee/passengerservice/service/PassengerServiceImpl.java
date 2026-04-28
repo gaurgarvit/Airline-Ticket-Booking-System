@@ -9,8 +9,11 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+import jakarta.transaction.Transactional;
+
 @Service
 @RequiredArgsConstructor
+@Transactional
 public class PassengerServiceImpl implements PassengerService {
 
     private final PassengerRepository repository;

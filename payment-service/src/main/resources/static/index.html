@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Test Payment - AirFlee</title>
+  <script src="https://js.stripe.com/v3/"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0f0f1a;
+      color: #e0e0e0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .card {
+      background: #1c1c2e;
+      border: 1px solid #2e2e4e;
+      border-radius: 16px;
+      padding: 40px;
+      width: 420px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+    }
+
+    h2 {
+      font-size: 22px;
+      margin-bottom: 6px;
+      color: #ffffff;
+    }
+
+    p.subtitle {
+      font-size: 13px;
+      color: #888;
+      margin-bottom: 28px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: #aaa;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid #3a3a5c;
+      background: #12121f;
+      color: #fff;
+      font-size: 15px;
+      margin-bottom: 20px;
+      outline: none;
+      transition: border 0.2s;
+    }
+
+    input[type="number"]:focus {
+      border-color: #6c63ff;
+    }
+
+    /* Stripe Elements container */
+    #card-element {
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid #3a3a5c;
+      background: #12121f;
+      margin-bottom: 8px;
+      transition: border 0.2s;
+    }
+
+    #card-element.StripeElement--focus {
+      border-color: #6c63ff;
+    }
+
+    #card-errors {
+      color: #ff6b6b;
+      font-size: 13px;
+      min-height: 20px;
+      margin-bottom: 20px;
+    }
+
+    #test-hint {
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 20px;
+    }
+
+    #test-hint span {
+      color: #6c63ff;
+      font-family: monospace;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #6c63ff, #4e46d4);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    button:hover { opacity: 0.9; }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    #result {
+      margin-top: 20px;
+      padding: 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      display: none;
+    }
+
+    #result.success {
+      background: rgba(0,200,100,0.1);
+      border: 1px solid #00c864;
+      color: #00c864;
+    }
+
+    #result.error {
+      background: rgba(255,80,80,0.1);
+      border: 1px solid #ff5050;
+      color: #ff5050;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h2>💳 Test Payment</h2>
+  <p class="subtitle">AirFlee — Stripe Integration Test</p>
+
+  <label for="amount">Amount (INR)</label>
+  <input type="number" id="amount" placeholder="e.g. 500" min="1" />
+
+  <label>Card Details</label>
+  <div id="card-element"></div>
+  <div id="card-errors"></div>
+
+  <div id="test-hint">
+    Test card: <span>4242 4242 4242 4242</span> · any future date · any CVC
+  </div>
+
+  <button id="pay-btn" onclick="pay()">Pay Now</button>
+
+  <div id="result"></div>
+</div>
+
+<script>
+  // 🔑 Your Stripe Publishable Key
+  const stripe = Stripe("pk_test_51TR53YDlt29ahC9SneciROvQpjdyKBYU94MKziA3Ne3brTyugtVe3AfNacG7P9LLz1dZjvytsuPxl9dUqTiYCjIa000bJUaj7n");
+
+  // Mount Stripe Elements card UI
+  const elements = stripe.elements();
+  const cardElement = elements.create("card", {
+    style: {
+      base: {
+        color: "#e0e0e0",
+        fontFamily: "'Segoe UI', sans-serif",
+        fontSize: "15px",
+        "::placeholder": { color: "#555" }
+      },
+      invalid: { color: "#ff6b6b" }
+    }
+  });
+  cardElement.mount("#card-element");
+
+  // Show real-time card validation errors
+  cardElement.on("change", (event) => {
+    const errorEl = document.getElementById("card-errors");
+    errorEl.textContent = event.error ? event.error.message : "";
+  });
+
+  async function pay() {
+    const amount = document.getElementById("amount").value;
+    const btn = document.getElementById("pay-btn");
+    const resultEl = document.getElementById("result");
+
+    if (!amount || amount <= 0) {
+      showResult("Please enter a valid amount.", "error");
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = "Processing...";
+    resultEl.style.display = "none";
+
+    try {
+      // Step 1: Create PaymentIntent via your payment-service
+      const response = await fetch("http://localhost:8087/payments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ bookingId: 1, amount: Number(amount), currency: "inr" })
+      });
+
+      if (!response.ok) {
+        const errText = await response.text();
+        throw new Error("Backend error: " + errText);
+      }
+
+      const data = await response.json();
+      const clientSecret = data.clientSecret;
+      console.log("Payment ID:", data.paymentId, "| Intent:", data.stripePaymentIntentId);
+
+      // Step 2: Confirm payment using Stripe Elements (card element)
+      const { error, paymentIntent } = await stripe.confirmCardPayment(clientSecret, {
+        payment_method: { card: cardElement }
+      });
+
+      if (error) {
+        showResult("❌ " + error.message, "error");
+      } else if (paymentIntent.status === "succeeded") {
+        showResult("✅ Payment successful! Intent ID: " + paymentIntent.id, "success");
+        console.log("PaymentIntent:", paymentIntent);
+      }
+
+    } catch (err) {
+      showResult("❌ " + err.message, "error");
+      console.error(err);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Pay Now";
+    }
+  }
+
+  function showResult(message, type) {
+    const el = document.getElementById("result");
+    el.textContent = message;
+    el.className = type;
+    el.style.display = "block";
+  }
+</script>
+
+</body>
+</html>

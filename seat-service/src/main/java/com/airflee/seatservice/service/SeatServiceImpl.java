@@ -12,8 +12,11 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.List;
 
+import jakarta.transaction.Transactional;
+
 @Service
 @RequiredArgsConstructor
+@Transactional
 public class SeatServiceImpl implements SeatService{
     private final SeatRepository seatRepository;
 
@@ -92,7 +95,7 @@ public class SeatServiceImpl implements SeatService{
 
     @Override
     public List<Seat> getAvailableSeats(Long flightId) {
-        return seatRepository.findByFlightId(flightId);
+        return seatRepository.findByFlightIdAndStatus(flightId, SeatStatus.AVAILABLE);
     }
 
     @Override

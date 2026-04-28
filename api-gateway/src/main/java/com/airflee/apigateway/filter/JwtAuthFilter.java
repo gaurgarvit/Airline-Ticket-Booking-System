@@ -21,9 +21,8 @@ public class JwtAuthFilter implements GlobalFilter {
         String path= exchange.getRequest().getURI().getPath();
 
         if(path.startsWith("/auth") || 
-           path.startsWith("/flights/search") || 
-           path.startsWith("/flights/roundtrip") || 
-           path.startsWith("/flights/airline/")) {
+           path.startsWith("/payments/webhook") || 
+           (path.startsWith("/flights") && exchange.getRequest().getMethod().name().equals("GET"))) {
             return chain.filter(exchange);
         }
 
